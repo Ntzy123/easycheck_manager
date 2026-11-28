@@ -35,7 +35,8 @@ class WebDriverManager:
             # Linux 路径
             self.EDGE_PATH = self._find_edge_linux()
             self.CACHE_DIR = "/tmp/msedgedriver"
-            self.EDGEDRIVER_PATH = "/usr/local/bin/msedgedriver"
+            # 用户级目录，无需 root 权限
+            self.EDGEDRIVER_PATH = os.path.expanduser("~/.local/bin/msedgedriver")
 
         self.edge_version = None
 
@@ -180,9 +181,10 @@ class WebDriverManager:
         print("\nEdgeDriver 已完成更新！")
 
     def _download_edgedriver_linux(self, url):
-        """Linux 版：下载 zip 到 /usr/local/bin，解压出 msedgedriver 二进制，清理 zip"""
+        """Linux 版：下载 zip 到缓存目录，解压出 msedgedriver 二进制安装到 ~/.local/bin，清理 zip"""
         zip_path = os.path.join(self.CACHE_DIR, "edgedriver_linux64.zip")
         driver_exe = "msedgedriver"
+        install_dir = os.path.dirname(self.EDGEDRIVER_PATH)
 
         print(f"--- EdgeDriver 更新工具 (版本: {self.edge_version}) ---")
 
@@ -214,13 +216,16 @@ class WebDriverManager:
                     print(f"压缩包中未找到 {driver_exe}")
                     sys.exit(1)
 
-            # 复制到最终位置 /usr/local/bin/
+            # 复制到最终位置 ~/.local/bin/
+            os.makedirs(install_dir, exist_ok=True)
             src = os.path.join(self.CACHE_DIR, driver_exe)
             shutil.copy2(src, self.EDGEDRIVER_PATH)
             os.chmod(self.EDGEDRIVER_PATH, 0o755)
             print(f"msedgedriver 已安装至 {self.EDGEDRIVER_PATH}")
+            if install_dir not in os.environ.get("PATH", "").split(os.pathsep):
+                print(f"提示：{install_dir} 不在 PATH 中，如需直接调用请先加入 PATH")
         except PermissionError:
-            print("权限不足！请使用 sudo 运行此脚本")
+            print(f"权限不足！无法写入 {install_dir}，请检查该目录的所有权")
             sys.exit(1)
         except Exception as e:
             print(f"解压失败: {e}")

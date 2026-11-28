@@ -64,7 +64,7 @@ class TestInit:
         assert linux_wd.is_windows is False
         assert linux_wd.EDGE_PATH == '/usr/bin/microsoft-edge'
         assert linux_wd.CACHE_DIR == '/tmp/msedgedriver'
-        assert linux_wd.EDGEDRIVER_PATH == '/usr/local/bin/msedgedriver'
+        assert linux_wd.EDGEDRIVER_PATH == os.path.expanduser('~/.local/bin/msedgedriver')
         assert not hasattr(linux_wd, 'BASE_DIR')
 
     def test_linux_paths_edge_missing(self, linux_wd_no_edge):
@@ -197,15 +197,16 @@ class TestGetFileVersionLinux:
                 assert result == "149.0.4022.69"
 
     def test_parses_edgedriver_version(self, linux_wd):
+        driver_path = os.path.expanduser('~/.local/bin/msedgedriver')
         mock_result = subprocess.CompletedProcess(
-            args=['/usr/local/bin/msedgedriver', '--version'],
+            args=[driver_path, '--version'],
             returncode=0,
             stdout='Microsoft Edge WebDriver 149.0.4022.69\n',
             stderr='',
         )
         with patch('os.path.exists', return_value=True):
             with patch('subprocess.run', return_value=mock_result):
-                result = linux_wd._get_file_version_linux("EdgeDriver", "/usr/local/bin/msedgedriver")
+                result = linux_wd._get_file_version_linux("EdgeDriver", driver_path)
                 assert result == "149.0.4022.69"
 
     def test_path_is_none(self, linux_wd_no_edge):

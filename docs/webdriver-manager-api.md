@@ -29,7 +29,7 @@ WebDriverManager()
 |------|------|------|----------------|--------------|
 | `is_windows` | `bool` | 当前是否为 Windows | `True` | `False` |
 | `EDGE_PATH` | `str` | Edge 浏览器可执行文件路径 | `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` | `shutil.which("microsoft-edge")` 结果 |
-| `EDGEDRIVER_PATH` | `str` | EdgeDriver 最终安装路径 | `{BASE_DIR}\edgedriver_win64\msedgedriver.exe` | `/usr/local/bin/msedgedriver` |
+| `EDGEDRIVER_PATH` | `str` | EdgeDriver 最终安装路径 | `{BASE_DIR}\edgedriver_win64\msedgedriver.exe` | `~/.local/bin/msedgedriver` |
 | `BASE_DIR` | `str` | EdgeDriver 存放目录（仅 Windows） | `D:\Program Files\WebDriver` | — |
 | `CACHE_DIR` | `str` | 下载缓存目录（仅 Linux） | — | `/tmp/msedgedriver` |
 | `edge_version` | `str \| None` | 最后一次获取到的 Edge 版本号，初始为 `None` | — | — |
@@ -91,7 +91,7 @@ version = manager.get_file_version("Edge", r"C:\Program Files\...\msedge.exe")
 将 EdgeDriver 所在目录添加到系统 PATH 中。
 
 - **Windows**：通过注册表 `HKCU\Environment` 写入，重启终端生效。若已存在则跳过。
-- **Linux**：无操作（`/usr/local/bin` 默认已在 PATH 中）。
+- **Linux**：无操作（驱动装到用户目录 `~/.local/bin`，不需要修改 PATH）。
 
 ---
 
@@ -122,12 +122,13 @@ manager.download_edgedriver()
 步骤 1  mkdir -p /tmp/msedgedriver
 步骤 2  下载 https://msedgedriver.microsoft.com/{version}/edgedriver_linux64.zip
 步骤 3  从 zip 解压出 msedgedriver → /tmp/msedgedriver/msedgedriver
-步骤 4  copy2 → /usr/local/bin/msedgedriver
-步骤 5  chmod 755 /usr/local/bin/msedgedriver
-步骤 6  删除 /tmp/msedgedriver/edgedriver_linux64.zip
+步骤 4  mkdir -p ~/.local/bin
+步骤 5  copy2 → ~/.local/bin/msedgedriver
+步骤 6  chmod 755 ~/.local/bin/msedgedriver
+步骤 7  删除 /tmp/msedgedriver/edgedriver_linux64.zip
 ```
 
-> **权限**：Linux 下 `/usr/local/bin/` 写入需要 `sudo` 权限，若权限不足会退出并提示使用 `sudo` 重新运行。
+> **权限**：Linux 下驱动安装在用户目录 `~/.local/bin/`，不需要 `sudo`。若该目录不可写会退出并提示检查目录所有权。
 
 ---
 

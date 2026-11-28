@@ -45,9 +45,9 @@ easycheck_manager/
 | 功能 | Windows | Linux |
 |------|---------|-------|
 | Edge 路径检测 | 注册表默认路径 / `EDGE_PATH` 环境变量 | `shutil.which()` 搜索 `microsoft-edge`、`microsoft-edge-stable` |
-| EdgeDriver 安装目录 | `D:\Program Files\WebDriver\edgedriver_win64\` | `/usr/local/bin/msedgedriver` |
+| EdgeDriver 安装目录 | `D:\Program Files\WebDriver\edgedriver_win64\` | `~/.local/bin/msedgedriver` |
 | EdgeDriver 下载地址 | `edgedriver_win64.zip` | `edgedriver_linux64.zip` |
-| PATH 设置 | 注册表 `HKCU\Environment` | 无需设置（`/usr/local/bin` 默认在 PATH） |
+| PATH 设置 | 注册表 `HKCU\Environment` | 无需设置（装在用户目录 `~/.local/bin`，不需要 root 权限） |
 | 版本获取 | `win32api.GetFileVersionInfo()` | `--version` 命令输出解析 |
 | 依赖 | 需要 `pywin32` | 无需 Windows 专有依赖 |
 
